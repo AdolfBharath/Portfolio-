@@ -1,20 +1,16 @@
 "use client";
 
 import {
-  ArrowDown,
   ArrowUpRight,
+  Code2,
   Download,
   Github,
   Linkedin,
   Mail,
-  Menu,
-  X,
   Radar,
   ShieldCheck,
-  Code2,
-  Trophy,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import {
   SiPython,
@@ -34,28 +30,34 @@ import {
   SiMetasploit,
 } from "react-icons/si";
 import { achievements, projects, skillNodes } from "@/lib/portfolio-data";
-import SwingingSpider from "@/components/swinging-spider";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const github = "https://github.com/AdolfBharath";
 const linkedin = "https://www.linkedin.com/in/bharathmurugan247";
+const email = "bharath0663781@gmail.com";
+
+const portraitHero = `${base}/images/bharath_pixar_portrait_1.png`;
+const portraitIntro = `${base}/images/bharath_pixar_portrait_3.png`;
+const portraitContact = `${base}/images/bharath_pixar_portrait_2.png`;
+
 const toolLogos: Record<string, { icon: IconType; color: string }> = {
-  Python: { icon: SiPython, color: "#76b9eb" },
-  Java: { icon: SiOpenjdk, color: "#ff9273" },
-  "C++": { icon: SiCplusplus, color: "#83bfff" },
-  TypeScript: { icon: SiTypescript, color: "#78b8ff" },
+  Python: { icon: SiPython, color: "#7fc9f0" },
+  Java: { icon: SiOpenjdk, color: "#ffb08f" },
+  "C++": { icon: SiCplusplus, color: "#9cc8ff" },
+  TypeScript: { icon: SiTypescript, color: "#9cc8ff" },
   JavaScript: { icon: SiJavascript, color: "#f7df1e" },
   React: { icon: SiReact, color: "#61dafb" },
-  "Next.js": { icon: SiNextdotjs, color: "#ffffff" },
-  "Node.js": { icon: SiNodedotjs, color: "#8ed875" },
-  OWASP: { icon: SiOwasp, color: "#ffffff" },
-  "Burp Suite": { icon: SiBurpsuite, color: "#ff956f" },
-  Wireshark: { icon: SiWireshark, color: "#79bdff" },
+  "Next.js": { icon: SiNextdotjs, color: "#ede5d1" },
+  "Node.js": { icon: SiNodedotjs, color: "#9fe08a" },
+  OWASP: { icon: SiOwasp, color: "#ede5d1" },
+  "Burp Suite": { icon: SiBurpsuite, color: "#ffb08f" },
+  Wireshark: { icon: SiWireshark, color: "#9fd3f5" },
   Linux: { icon: SiLinux, color: "#f6d661" },
-  Supabase: { icon: SiSupabase, color: "#3ecf8e" },
-  Firebase: { icon: SiFirebase, color: "#ffca28" },
-  Metasploit: { icon: SiMetasploit, color: "#80b9ee" },
+  Supabase: { icon: SiSupabase, color: "#6ee7ae" },
+  Firebase: { icon: SiFirebase, color: "#ffd54d" },
+  Metasploit: { icon: SiMetasploit, color: "#9cc8ff" },
 };
+
 const filters = ["All work", "Security", "Development"] as const;
 const securityProjects = new Set([
   "Insider Threat Detection",
@@ -64,8 +66,15 @@ const securityProjects = new Set([
   "Linux Luminarium",
 ]);
 
+const contents = [
+  { num: "01", label: "Introduction", href: "#introduction" },
+  { num: "02", label: "Projects", href: "#projects" },
+  { num: "03", label: "Experience", href: "#experience" },
+  { num: "04", label: "Skills", href: "#skills" },
+  { num: "05", label: "Contact", href: "#contact" },
+];
+
 export default function PortfolioExperience() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState<(typeof filters)[number]>("All work");
   const visibleProjects = projects.filter(
     (project) =>
@@ -74,228 +83,224 @@ export default function PortfolioExperience() {
         ? securityProjects.has(project.title)
         : !securityProjects.has(project.title)),
   );
+
+  // Scroll-reveal transition effects (class added by JS only, so content
+  // stays visible if scripts fail; re-runs when the project filter changes).
+  useEffect(() => {
+    const targets = document.querySelectorAll(
+      ".hero-split, .hero-foot, .intro-grid, .contents-title, .contents-row, .section-head, .filters, .project-card, .all-code, .exp-card, .exp-list, .skill-group, .contact-grid",
+    );
+    targets.forEach((el) => el.classList.add("reveal"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [filter]);
+
   return (
     <main id="home">
       <a href="#projects" className="skip-link">
         Skip to projects
       </a>
-      <header className="header">
-        <a className="brand" href="#home" aria-label="Bharath Murugan home">
-          BM<span>.</span>
-          <small>
-            BHARATH
-            <br />
-            MURUGAN
-          </small>
-        </a>
-        <button
-          className="menu-toggle icon-button"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen}
-          aria-controls="navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-        <nav
-          id="navigation"
-          className={menuOpen ? "navigation open" : "navigation"}
-          aria-label="Main navigation"
-        >
-          {["about", "projects", "experience", "skills", "contact"].map(
-            (item) => (
-              <a
-                key={item}
-                href={`#${item}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item}
+
+      {/* ── Cover slide ─────────────────────────────────────────── */}
+      <section className="slide hero" aria-label="Cover">
+        <header className="topbar">
+          <a className="topbar-brand" href="#home" aria-label="Bharath Murugan home">
+            BM<span>.</span>
+          </a>
+          <nav aria-label="Main navigation">
+            {contents.map((item) => (
+              <a key={item.href} href={item.href}>
+                {item.label}
               </a>
-            ),
-          )}
-          <a className="nav-resume" href={`${base}/resume.pdf`} download>
+            ))}
+          </nav>
+          <a className="topbar-resume" href={`${base}/resume.pdf`} download>
             Resume <Download size={14} />
           </a>
-        </nav>
-      </header>
-      <SwingingSpider />
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-art" aria-hidden="true">
-          <img
-            src={`${base}/images/spider-swing.png`}
-            alt=""
-            width="900"
-            height="1196"
-            fetchPriority="high"
-          />
-        </div>
-        <div className="hero-inner">
-          <div className="issue-label">
-            <span>THE PORTFOLIO OF</span>
-            <span>VOL. 01 / 2026</span>
-          </div>
-          <p className="hero-kicker">Your friendly neighborhood developer.</p>
-          <h1 id="hero-title">
-            BHARATH
-            <br />
-            <span>MURUGAN</span>
-            <b>.</b>
-          </h1>
-          <p className="hero-description">
-            Building for the web.
-            <br />
-            Thinking like a defender.
-          </p>
-          <p className="hero-copy">
-            Cyber security student. Full stack developer.
-            <br />
-            Curious about what makes things work, and what makes them break.
-          </p>
-          <div className="hero-actions">
-            <a className="button primary" href="#projects">
-              Explore my work <ArrowUpRight size={18} />
-            </a>
-            <a
-              className="text-link"
-              href={github}
-              aria-label="Bharath on GitHub"
-              title="GitHub"
-            >
-              <Github size={18} /> <span className="social-label">GitHub</span>
-            </a>
-            <a
-              className="text-link"
-              href={linkedin}
-              aria-label="Bharath on LinkedIn"
-              title="LinkedIn"
-            >
-              <Linkedin size={18} />{" "}
-              <span className="social-label">LinkedIn</span>
-            </a>
-          </div>
-          <a className="scroll-link" href="#about">
-            <ArrowDown size={16} /> THE STORY CONTINUES
-          </a>
-        </div>
-        <span className="hero-caption">
-          WITH GREAT CURIOSITY
-          <br />
-          <strong>COMES BETTER CODE.</strong>
-        </span>
-      </section>
-      <div className="discipline-strip">
-        <span>CYBER SECURITY</span>
-        <i>+</i>
-        <span>FULL STACK DEVELOPMENT</span>
-        <i>+</i>
-        <span>CTF & HACKATHONS</span>
-        <i>+</i>
-        <span>ALWAYS LEARNING</span>
-      </div>
-      <section id="about" className="section about">
-        <div>
-          <span className="eyebrow">01 / THE ORIGIN STORY</span>
-          <h2>
-            A curious mind.
-            <br />A builder at heart.
-          </h2>
-          <div className="about-focus">
-            <span>WHAT DRIVES ME</span>
-            <p>
-              <ShieldCheck size={20} /> Understanding how systems can be
-              defended.
-            </p>
-            <p>
-              <Code2 size={20} /> Turning ideas into useful web applications.
-            </p>
-            <p>
-              <Trophy size={20} /> Learning through challenges and teamwork.
-            </p>
-          </div>
-        </div>
-        <div className="about-copy">
-          <p>
-            I&apos;m Bharath, a Computer Science student specializing in Cyber
-            Security at Sri Shakthi Institute of Engineering and Technology.
-          </p>
-          <p>
-            I enjoy connecting development with security: building useful
-            applications, exploring vulnerabilities in labs, and solving
-            challenges with a team. Away from the code, you&apos;ll find me
-            participating in CTFs, hackathons, and college events.
-          </p>
-          <p>
-            My projects span full stack development, security analytics, AI, and
-            automation. From a learning management platform to threat detection
-            and OCR tools, I like working on problems that connect code with a
-            practical use.
-          </p>
-          <p>
-            CTF competitions give me a space to explore security challenges.
-            Hackathons let me put ideas into practice with a team, while
-            managing college events has given me experience in coordination and
-            teamwork beyond software.
-          </p>
-          <p>
-            I have completed certifications in full stack development,
-            networking, and cyber security. I continue building on that
-            foundation through projects, Linux practice, and hands-on security
-            labs.
-          </p>
-          <div className="education">
-            <span>B.E. COMPUTER SCIENCE / CYBER SECURITY</span>
-            <strong>
-              2023 &ndash; 2027 <span>CGPA 7.17</span>
-            </strong>
-          </div>
-        </div>
-      </section>
-      <section id="projects" className="projects-section">
-        <div className="section">
-          <div className="section-heading">
+        </header>
+
+        <div className="wrap">
+          <div className="hero-split">
             <div>
-              <span className="eyebrow">02 / FIELD WORK</span>
-              <h2>
-                Less talk.
-                <br />
-                <span className="red-text">More building.</span>
-              </h2>
+              <h1 className="display hero-word">Port</h1>
+              <p className="hero-role">Cyber Security</p>
             </div>
-            <p>
-              Experiments, practical tools, and projects
-              <br />
-              that turn curiosity into working code.
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="hero-figure" src={portraitHero} alt="Bharath Murugan, cyber security engineer and full-stack developer" />
+            <div>
+              <p className="display hero-word right" aria-hidden="true">
+                Folio
+              </p>
+              <p className="hero-role right">Product Engineer · Jenovate</p>
+            </div>
+          </div>
+
+          <div className="hero-foot">
+            <div>
+              <p className="hero-name">Bharath Murugan</p>
+              <p className="hero-tag">
+                Product Engineer at Jenovate, building secure and useful web
+                products end-to-end — from idea to release.
+              </p>
+            </div>
+            <div className="hero-actions">
+              <a className="btn btn-cream" href="#projects">
+                View projects <ArrowUpRight size={18} />
+              </a>
+              <a className="btn btn-ghost" href={`${base}/resume.pdf`} download>
+                Resume <Download size={18} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Introduction slide ──────────────────────────────────── */}
+      <section id="introduction" className="slide slide--alt">
+        <span className="slide-num">01 / 05</span>
+        <div className="wrap">
+          <div className="intro-grid">
+            <figure className="intro-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={portraitIntro} alt="Bharath Murugan sitting on stone steps" />
+              <figcaption>Hello, I&apos;m Bharath</figcaption>
+            </figure>
+            <div>
+              <span className="eyebrow">01 — Introduction</span>
+              <h2 className="display intro-title">Introduction</h2>
+              <div className="intro-copy">
+                <p className="lead">
+                  I&apos;m Bharath, a Product Engineer at Jenovate and a
+                  Computer Science student specializing in Cyber Security at
+                  Sri Shakthi Institute of Engineering and Technology. I build
+                  products end-to-end and enjoy connecting development with
+                  security — exploring vulnerabilities in labs and solving
+                  challenges with a team.
+                </p>
+                <p className="lead">
+                  My projects span full-stack development, security analytics,
+                  AI, and automation — from a live learning management platform
+                  to threat detection and OCR tools. Away from the code
+                  you&apos;ll find me in CTFs, hackathons, and college events.
+                </p>
+              </div>
+              <dl className="intro-details">
+                <div>
+                  <dt>Currently</dt>
+                  <dd>Product Engineer (Full-Time) · Jenovate</dd>
+                </div>
+                <div>
+                  <dt>Education</dt>
+                  <dd>
+                    B.E. Computer Science / Cyber Security, Sri Shakthi Institute
+                    of Engineering and Technology · 2023–2027 · CGPA 7.17
+                  </dd>
+                </div>
+                <div>
+                  <dt>Focus</dt>
+                  <dd>
+                    <ul className="focus-list">
+                      <li>
+                        <ShieldCheck size={16} aria-hidden="true" />
+                        Building secure products, end to end
+                      </li>
+                      <li>
+                        <Code2 size={16} aria-hidden="true" />
+                        Shipping real features at Jenovate
+                      </li>
+                      <li>
+                        <Radar size={16} aria-hidden="true" />
+                        CTFs, hackathons &amp; constant learning
+                      </li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Certified in</dt>
+                  <dd>
+                    Full stack development · Networking · Cyber Security
+                    fundamentals
+                  </dd>
+                </div>
+              </dl>
+              <div className="intro-socials">
+                <a href={github} aria-label="Bharath on GitHub">
+                  <Github size={19} />
+                </a>
+                <a href={linkedin} aria-label="Bharath on LinkedIn">
+                  <Linkedin size={19} />
+                </a>
+                <a href={`mailto:${email}`} aria-label="Email Bharath">
+                  <Mail size={19} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Contents slide ──────────────────────────────────────── */}
+      <section id="contents" className="slide contents-slide">
+        <span className="slide-num">Contents</span>
+        <div className="wrap">
+          <h2 className="display contents-title">Content</h2>
+          <nav className="contents-row" aria-label="Contents">
+            {contents.map((item) => (
+              <a key={item.num} href={item.href}>
+                <span className="contents-num">{item.num}</span>
+                <span className="contents-label">{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      </section>
+
+      {/* ── Projects slide ──────────────────────────────────────── */}
+      <section id="projects" className="slide slide--alt">
+        <span className="slide-num">02 / 05</span>
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">02 — Field work</span>
+              <h2 className="display section-title">Projects</h2>
+            </div>
+            <p className="lead">
+              Experiments, practical tools, and projects that turn curiosity
+              into working code — less talk, more building.
             </p>
           </div>
-          <div className="project-toolbar">
-            <div className="filters" role="group" aria-label="Filter projects">
-              {filters.map((item) => (
-                <button
-                  key={item}
-                  aria-pressed={item === filter}
-                  onClick={() => setFilter(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-            <span className="project-count" aria-live="polite">
-              {String(visibleProjects.length).padStart(2, "0")} PROJECTS
-            </span>
+          <div className="filters" role="group" aria-label="Filter projects">
+            {filters.map((item) => (
+              <button
+                key={item}
+                aria-pressed={item === filter}
+                onClick={() => setFilter(item)}
+              >
+                {item}
+              </button>
+            ))}
           </div>
           <div className="project-grid">
             {visibleProjects.map((project) => {
               const Icon = project.icon;
+              const index = projects.indexOf(project);
               return (
                 <article className="project-card" key={project.title}>
-                  <div
-                    className={`project-art ${securityProjects.has(project.title) ? "security-art" : "development-art"}`}
-                  >
-                    <Icon size={64} strokeWidth={1} />
+                  <div className={`project-art art-${(index % 4) + 1}`}>
+                    <Icon size={52} strokeWidth={1} />
                     <span>{project.tag}</span>
-                    <b>
-                      {String(projects.indexOf(project) + 1).padStart(2, "0")}
-                    </b>
+                    <b>{String(index + 1).padStart(2, "0")}</b>
                   </div>
                   <div className="project-body">
                     <h3>{project.title}</h3>
@@ -307,11 +312,11 @@ export default function PortfolioExperience() {
                     </div>
                     <div className="project-links">
                       <a href={project.href}>
-                        View source <ArrowUpRight size={16} />
+                        View source <ArrowUpRight size={15} />
                       </a>
                       {project.liveHref && (
-                        <a className="live-link" href={project.liveHref}>
-                          Live site <ArrowUpRight size={16} />
+                        <a href={project.liveHref}>
+                          Live site <ArrowUpRight size={15} />
                         </a>
                       )}
                     </div>
@@ -320,49 +325,68 @@ export default function PortfolioExperience() {
               );
             })}
           </div>
-          <a className="all-code text-link" href={github}>
+          <a className="all-code" href={github}>
             More from my GitHub <ArrowUpRight size={17} />
           </a>
         </div>
       </section>
-      <section id="experience" className="section experience">
-        <div>
-          <span className="eyebrow">03 / OUT IN THE REAL WORLD</span>
-          <h2>
-            Learning.
-            <br />
-            Building.
-            <br />
-            <span className="red-text">Shipping.</span>
-          </h2>
-        </div>
-        <div className="experience-detail">
-          <span className="role">CYBER SECURITY & FULL STACK INTERN</span>
-          <h3>
-            Jenovate<span>.</span>
-          </h3>
-          <p>
-            Hands-on experience connecting the frontend, backend, and security
-            of a learning platform.
-          </p>
-          <ul>
-            <li>Built and refined full stack learning workflows.</li>
-            <li>Worked on authentication, data handling, and dashboards.</li>
-            <li>Practiced security reviews across frontend and backend.</li>
-          </ul>
-          <a className="button dark" href="https://jenovate.in">
-            Visit Jenovate <ArrowUpRight size={17} />
-          </a>
+
+      {/* ── Experience slide ────────────────────────────────────── */}
+      <section id="experience" className="slide">
+        <span className="slide-num">03 / 05</span>
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">03 — Out in the real world</span>
+              <h2 className="display section-title">Experience</h2>
+            </div>
+            <p className="lead">
+              Learning, building, shipping — including the moments beyond the
+              keyboard.
+            </p>
+          </div>
+          <div className="exp-grid">
+            <div className="exp-card">
+              <span className="role">Product Engineer · Full-Time</span>
+              <h3>Jenovate</h3>
+              <p>
+                Building and shipping product features end-to-end — frontend,
+                backend, and security — for a live learning platform.
+              </p>
+              <ul>
+                <li>Own features from idea through release and iteration.</li>
+                <li>Built learning workflows, auth, and dashboards.</li>
+                <li>Run security reviews across frontend and backend.</li>
+              </ul>
+              <a className="btn btn-cream" href="https://jenovate.in">
+                Visit Jenovate <ArrowUpRight size={17} />
+              </a>
+            </div>
+            <ol className="exp-list">
+              {achievements.map((item, index) => (
+                <li key={item}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <p>{item}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
-      <section id="skills" className="skills-section">
-        <div className="section">
-          <div className="section-heading">
+
+      {/* ── Skills slide ────────────────────────────────────────── */}
+      <section id="skills" className="slide slide--alt">
+        <span className="slide-num">04 / 05</span>
+        <div className="wrap">
+          <div className="section-head">
             <div>
-              <span className="eyebrow">04 / THE UTILITY BELT</span>
-              <h2>Tools of the trade.</h2>
+              <span className="eyebrow">04 — The utility belt</span>
+              <h2 className="display section-title">Skills</h2>
             </div>
-            <ShieldCheck size={42} strokeWidth={1.3} />
+            <p className="lead">
+              Tools of the trade — what I build with, what I defend with, and
+              how I ship and explore.
+            </p>
           </div>
           <div className="skills-grid">
             {[
@@ -377,13 +401,13 @@ export default function PortfolioExperience() {
                 groups: ["Cyber Security", "Networking"],
               },
               {
-                title: "Deploy & explore",
-                icon: Github,
+                title: "Deploy & Explore",
+                icon: Radar,
                 groups: ["Cloud", "Tools"],
               },
             ].map((group) => (
               <div className="skill-group" key={group.title}>
-                <group.icon size={23} />
+                <group.icon size={24} strokeWidth={1.4} />
                 <h3>{group.title}</h3>
                 <div className="skill-list">
                   {skillNodes
@@ -394,8 +418,8 @@ export default function PortfolioExperience() {
                       return (
                         <span key={skill.label}>
                           <Logo
-                            size={20}
-                            color={logo?.color ?? "#8fc6ff"}
+                            size={17}
+                            color={logo?.color ?? "#ede5d1"}
                             aria-hidden="true"
                           />
                           {skill.label}
@@ -408,51 +432,51 @@ export default function PortfolioExperience() {
           </div>
         </div>
       </section>
-      <section className="section achievements" id="achievements">
-        <div>
-          <span className="eyebrow">05 / BEYOND THE KEYBOARD</span>
-          <h2>
-            Showing up.
-            <br />
-            Leveling up.
-          </h2>
-          <Trophy className="achievement-icon" size={60} strokeWidth={1} />
-        </div>
-        <ol>
-          {achievements.map((item, index) => (
-            <li key={item}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <p>{item}</p>
-              <ArrowUpRight size={17} />
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section id="contact" className="contact-section">
-        <div className="section">
-          <span className="eyebrow">06 / THE NEXT CHAPTER</span>
-          <h2>
-            Got something
-            <br />
-            worth building<span>?</span>
-          </h2>
-          <div className="contact-bottom">
-            <p>
-              Let&apos;s talk projects, opportunities,
-              <br />
-              or a good security challenge.
-            </p>
-            <a href="mailto:levictf24@gmail.com">
-              levictf24@gmail.com <ArrowUpRight />
-            </a>
+
+      {/* ── Contact slide ───────────────────────────────────────── */}
+      <section id="contact" className="slide">
+        <span className="slide-num">05 / 05</span>
+        <div className="wrap">
+          <div className="contact-grid">
+            <div>
+              <span className="eyebrow">05 — The next chapter</span>
+              <h2 className="display contact-title">
+                Let&apos;s build
+                <br />
+                <span>something secure</span>
+              </h2>
+              <p className="lead contact-copy">
+                Got a project, an opportunity, or a good security challenge?
+                Let&apos;s talk.
+              </p>
+              <div className="contact-actions">
+                <a className="btn btn-cream" href={`mailto:${email}`}>
+                  <Mail size={17} /> Email me
+                </a>
+                <a className="btn btn-ghost" href={github}>
+                  <Github size={17} /> GitHub
+                </a>
+                <a className="btn btn-ghost" href={linkedin}>
+                  <Linkedin size={17} /> LinkedIn
+                </a>
+              </div>
+              <a className="contact-email" href={`mailto:${email}`}>
+                {email}
+              </a>
+            </div>
+            <div className="contact-figure">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={portraitContact} alt="Bharath Murugan smiling in a garden" />
+            </div>
           </div>
         </div>
       </section>
+
       <footer className="footer">
         <a className="footer-name" href="#home">
-          BHARATH MURUGAN<span>.</span>
+          Bharath Murugan<span>.</span>
         </a>
-        <span>&copy; 2026 &middot; Built with curiosity.</span>
+        <span>&copy; 2026 · Built with curiosity.</span>
         <div>
           <a href={github} aria-label="Bharath on GitHub">
             <Github size={20} />
@@ -460,7 +484,7 @@ export default function PortfolioExperience() {
           <a href={linkedin} aria-label="Bharath on LinkedIn">
             <Linkedin size={20} />
           </a>
-          <a href="mailto:levictf24@gmail.com" aria-label="Email Bharath">
+          <a href={`mailto:${email}`} aria-label="Email Bharath">
             <Mail size={20} />
           </a>
           <a href="#home" aria-label="Back to top">
